@@ -1,10 +1,14 @@
 import React, { useState, useEffect } from 'react';
-import { ArrowUpRight, Menu, X } from 'lucide-react';
+import { ArrowUpRight, Menu, X, Globe, Sun, Moon } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
+import { useLanguage } from '../i18n/LanguageContext';
+import { useTheme } from './ThemeProvider';
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { language, setLanguage, t } = useLanguage();
+  const { theme, setTheme } = useTheme();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -13,6 +17,13 @@ export default function Navbar() {
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
+
+  const navItems = [
+    { key: 'nav.programs', href: '#programs' },
+    { key: 'nav.about', href: '#about' },
+    { key: 'nav.trainers', href: '#trainers' },
+    { key: 'nav.contact', href: '#contact' }
+  ] as const;
 
   return (
     <>
@@ -26,45 +37,64 @@ export default function Navbar() {
         <div className="flex items-center justify-between">
           {/* Logo */}
           <div className="flex items-center gap-1 cursor-pointer">
-            <span
-              className={`font-semibold text-xl tracking-tight transition-colors duration-300 ${
-                scrolled ? 'text-primary' : 'text-primary' // Prompt says black to white, but hero is dark. Let's keep it white for visibility, or follow prompt: black to white. If hero is dark, black logo is invisible. Let's use primary (white) always, but change dot.
-              }`}
-            >
-              Electric
+            <span className="font-bold text-lg md:text-xl tracking-tight transition-colors duration-300 text-primary uppercase">
+              International Fitness
             </span>
             <span className="text-accent-warm text-2xl leading-none">.</span>
           </div>
 
           {/* Desktop Nav */}
-          <nav className="hidden md:flex items-center gap-1">
-            {['Services', 'About', 'Team', 'Contact'].map((item) => (
+          <nav className="hidden lg:flex items-center gap-1">
+            {navItems.map((item) => (
               <a
-                key={item}
-                href={`#${item.toLowerCase()}`}
+                key={item.key}
+                href={item.href}
                 className="px-4 py-2 rounded-full text-sm font-medium text-primary/80 hover:text-primary hover:bg-primary/10 transition-all duration-300"
               >
-                {item}
+                {t(item.key)}
               </a>
             ))}
           </nav>
 
-          {/* CTA & Mobile Toggle */}
-          <div className="flex items-center gap-4">
+          {/* Actions */}
+          <div className="flex items-center gap-2 md:gap-4">
+            {/* Theme Switcher */}
             <button
-              className={`hidden md:flex items-center gap-2 pl-5 pr-2 py-2 rounded-full font-medium text-sm transition-all duration-300 ${
-                scrolled
-                  ? 'bg-primary text-primary-foreground'
-                  : 'bg-primary text-primary-foreground'
-              }`}
+              onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+              className="p-2 text-primary/70 hover:text-primary transition-colors rounded-full hover:bg-primary/10"
+              aria-label="Toggle theme"
             >
-              Get Started
+              {theme === 'dark' ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+            </button>
+
+            {/* Language Switcher */}
+            <div className="hidden md:flex items-center gap-2 bg-primary/5 px-3 py-1.5 rounded-full border border-primary/10">
+              <Globe className="w-3 h-3 text-primary/50" />
+              <button 
+                onClick={() => setLanguage('en')} 
+                className={`text-xs font-bold transition-colors ${language === 'en' ? 'text-accent-warm' : 'text-primary/50 hover:text-primary'}`}
+              >
+                EN
+              </button>
+              <span className="text-primary/30 text-xs">|</span>
+              <button 
+                onClick={() => setLanguage('es')} 
+                className={`text-xs font-bold transition-colors ${language === 'es' ? 'text-accent-warm' : 'text-primary/50 hover:text-primary'}`}
+              >
+                ES
+              </button>
+            </div>
+
+            <button
+              className={`hidden md:flex items-center gap-2 pl-5 pr-2 py-2 rounded-full font-medium text-sm transition-all duration-300 bg-primary text-primary-foreground`}
+            >
+              {t('nav.cta')}
               <div className="w-8 h-8 rounded-full bg-foreground flex items-center justify-center text-primary">
                 <ArrowUpRight className="w-4 h-4" />
               </div>
             </button>
             <button
-              className="md:hidden text-primary p-2"
+              className="lg:hidden text-primary p-2"
               onClick={() => setMobileMenuOpen(true)}
             >
               <Menu className="w-6 h-6" />
@@ -84,8 +114,8 @@ export default function Navbar() {
           >
             <div className="flex justify-between items-center mb-8">
               <div className="flex items-center gap-1">
-                <span className="font-semibold text-xl tracking-tight text-primary">
-                  Electric
+                <span className="font-bold text-xl tracking-tight text-primary uppercase">
+                  Intl Fitness
                 </span>
                 <span className="text-accent-warm text-2xl leading-none">.</span>
               </div>
@@ -96,20 +126,38 @@ export default function Navbar() {
                 <X className="w-6 h-6" />
               </button>
             </div>
+            
+            <div className="flex items-center gap-4 mb-8 bg-primary/5 p-2 rounded-full border border-primary/10 w-max">
+              <Globe className="w-4 h-4 text-primary/50 ml-2" />
+              <button 
+                onClick={() => setLanguage('en')} 
+                className={`text-sm font-bold px-2 ${language === 'en' ? 'text-accent-warm' : 'text-primary/50'}`}
+              >
+                EN
+              </button>
+              <span className="text-primary/30 text-xs">|</span>
+              <button 
+                onClick={() => setLanguage('es')} 
+                className={`text-sm font-bold px-2 ${language === 'es' ? 'text-accent-warm' : 'text-primary/50'}`}
+              >
+                ES
+              </button>
+            </div>
+
             <nav className="flex flex-col gap-4 mb-8">
-              {['Services', 'About', 'Team', 'Contact'].map((item) => (
+              {navItems.map((item) => (
                 <a
-                  key={item}
-                  href={`#${item.toLowerCase()}`}
+                  key={item.key}
+                  href={item.href}
                   onClick={() => setMobileMenuOpen(false)}
                   className="text-2xl font-medium text-primary/80 hover:text-primary transition-colors"
                 >
-                  {item}
+                  {t(item.key)}
                 </a>
               ))}
             </nav>
             <button className="mt-auto flex items-center justify-between w-full pl-6 pr-2 py-2 rounded-full bg-primary text-primary-foreground font-medium text-lg">
-              Get Started
+              {t('nav.cta')}
               <div className="w-10 h-10 rounded-full bg-foreground flex items-center justify-center text-primary">
                 <ArrowUpRight className="w-5 h-5" />
               </div>
